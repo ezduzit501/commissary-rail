@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commissary Rail: reference deployment</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 860px; margin: 32px auto; padding: 0 16px; color: #1b1f24; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid #1b1f24; background: #1b1f24; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  pre { background: #f4f5f7; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12.5px; }
+  #log div { font-family: ui-monospace, monospace; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<h1>Reference deployment (testnet)</h1>
+<p>Uploads the Commissary Rail wasm to Stellar testnet, deploys one instance, configures a fictional
+facility, resident and family, then runs three deposits: one credited, one rejected and refunded, one left
+pending so it can be reclaimed after the timeout. Keys are throwaway testnet keys made in this browser
+and funded by friendbot.</p>
+<p><label>Contract wasm: <input type="file" id="wasm" accept=".wasm"></label>
+<button id="go" disabled>Run reference deployment</button></p>
+<div id="log"></div>
+<h2>Result</h2>
+<pre id="out">(not run yet)</pre>
+<script src="config.js"></script>
+<script>
+  const s = document.createElement("script");
+  s.src = CR_CONFIG.sdkUrl;
+  s.onload = () => { const l = document.createElement("script"); l.src = "lib.js"; l.onload = ready; document.head.appendChild(l); };
+  s.onerror = () => log("Could not load the Stellar SDK from " + CR_CONFIG.sdkUrl);
+  document.head.appendChild(s);
+  function log(t) { const d = document.createElement("div"); d.textContent = new Date().toISOString().slice(11, 19) + "  " + t; document.getElementById("log").appendChild(d); }
+  function ready() {
+    log("SDK loaded. Choose the wasm file, then run.");
+    const prev = localStorage.getItem("cr:ref-result");
+    if (prev) document.getElementById("out").textContent = prev;
+    document.getElementById("wasm").onchange = () => { document.getElementById("go").disabled = false; };
+    document.getElementById("go").onclick = run;
+  }
+  async function run() {
+    const btn = document.getElementById("go"); btn.disabled = true;
+    const { A } = CR;
+    try {
+      const bytes = new Uint8Array(await document.getElementById("wasm").files[0].arrayBuffer());
+      let keys = CR.loadKeys("ref");
+      if (!keys) { keys = { admin: CR.newKey(), facility: CR.newKey(), settlement: CR.newKey(), family: CR.newKey() }; CR.saveKeys("ref", keys); }
+      for (const [role, k] of Object.entries(keys)) { log("Funding " + role + " " + k.pub); await CR.fund(k.pub); }
+      log("Uploading wasm (" + bytes.length + " bytes)…");
+      const up = await CR.uploadWasm(keys.admin, bytes);
+      log("wasm hash " + up.wasmHash + "  tx " + up.hash);
+      const inst = await CR.setupInstance({ ...keys, wasmHash: up.wasmHash, log });
+      const id = inst.contractId;
+      const txs = { upload_wasm: up.hash, ...inst.txs };
+      const fam = keys.family, fac = keys.facility, R = A.str("RES-1042");
+      const dep = async (xlm, memo) => CR.invoke(fam, id, "deposit", [A.addr(fam.pub), A.addr(fac.pub), R, A.i128(CR.xlmToStroops(xlm)), A.str(memo)]);
+      log("deposit #1: 50 XLM");
+      const d1 = await dep(50, "Happy birthday, love Mom"); txs.deposit_1 = d1.hash;
+      log("credit #" + d1.value);
+      txs.credit_1 = (await CR.invoke(fac, id, "credit", [A.addr(fac.pub), A.u64(d1.value)])).hash;
+      log("deposit #2: 25 XLM");
+      const d2 = await dep(25, "Phone time"); txs.deposit_2 = d2.hash;
+      log("reject #" + d2.value);
+      txs.reject_2 = (await CR.invoke(fac, id, "reject", [A.addr(fac.pub), A.u64(d2.value), A.str("Sender asked to cancel")])).hash;
+      log("deposit #3: 10 XLM, left pending for reclaim");
+      const d3 = await dep(10, "Books"); txs.deposit_3 = d3.hash;
+      const resident = await CR.view(fam.pub, id, "get_resident", [A.addr(fac.pub), R]);
+      const settleBal = await CR.xlmBalance(keys.settlement.pub);
+      const result = {
+        network: "testnet", contractId: id, wasmHash: up.wasmHash, token: CR.tokenId(),
+        admin: keys.admin.pub, facility: fac.pub, settlement: keys.settlement.pub, family: fam.pub,
+        deposits: { credited: String(d1.value), rejected: String(d2.value), pending: String(d3.value) },
+        residentTotalCredited: CR.stroopsToXlm(resident.total_credited),
+        settlementBalance: CR.stroopsToXlm(settleBal),
+        txs, at: new Date().toISOString(),
+      };
+      const text = JSON.stringify(result, null, 2);
+      localStorage.setItem("cr:ref-result", text);
+      document.getElementById("out").textContent = text;
+      log("Done.");
+    } catch (e) {
+      log("ERROR: " + CR.prettyError(e)); console.error(e); btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>

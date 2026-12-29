@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commissary Rail: low-fee commissary deposits on Stellar (testnet demo)</title>
+  <meta name="description" content="Commissary Rail is a Soroban escrow on Stellar for sending money to someone inside. Testnet demo with a fictional facility and resident.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#demo">Skip to the live demo</a>
+
+  <header class="hero">
+    <div class="wrap">
+      <p class="badge" role="note"><span class="badge-dot" aria-hidden="true"></span>Testnet demo. No real money, fictional facility and resident.</p>
+      <h1>Commissary Rail</h1>
+      <p class="pitch">Send money to someone inside without losing a big cut of it to fees.</p>
+      <p class="lede">A Stellar smart contract holds the deposit in escrow. The facility credits it to the resident's commissary or sends it back. If nobody acts, the family takes it back. Every step leaves a permanent receipt on chain.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#demo">Run the live demo</a>
+        <a class="btn btn-ghost" href="#fees">Compare fees</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. Fee comparison -->
+    <section id="fees" class="section" aria-labelledby="fees-title">
+      <div class="wrap">
+        <h2 id="fees-title">What a deposit costs</h2>
+        <p class="section-intro">Families often pay a flat fee on every transfer. On small deposits that fee can eat 20 to 30 percent of the money, sometimes more. Move the sliders to match what you pay.</p>
+
+        <div class="calc card">
+          <div class="calc-inputs">
+            <div class="field">
+              <label for="fc-amount">Deposit amount ($)</label>
+              <input id="fc-amount" type="number" inputmode="decimal" min="1" max="10000" step="1" value="25">
+            </div>
+            <div class="field">
+              <label for="fc-fee">Typical vendor flat fee: <output id="fc-fee-val" for="fc-fee">$5.95</output></label>
+              <input id="fc-fee" type="range" min="0" max="20" step="0.05" value="5.95">
+            </div>
+            <div class="field">
+              <label for="fc-pct">Vendor percent fee, if any: <output id="fc-pct-val" for="fc-pct">0%</output></label>
+              <input id="fc-pct" type="range" min="0" max="10" step="0.5" value="0">
+            </div>
+          </div>
+
+          <div class="calc-results" aria-live="polite">
+            <div class="result vendor">
+              <h3>Typical vendor fee</h3>
+              <p class="big" id="fc-vendor-fee">$5.95</p>
+              <p class="sub"><span id="fc-vendor-pct">23.8%</span> of the deposit</p>
+              <div class="bar" aria-hidden="true"><span id="fc-vendor-bar"></span></div>
+              <p class="sub">Every week for a year: <strong id="fc-vendor-year">$309.40</strong></p>
+            </div>
+            <div class="result rail">
+              <h3>Commissary Rail</h3>
+              <p class="big" id="fc-cr-fee">$0.025</p>
+              <p class="sub">0.10% protocol fee, plus a Stellar network fee under $0.01</p>
+              <div class="bar" aria-hidden="true"><span id="fc-cr-bar"></span></div>
+              <p class="sub">Every week for a year: <strong id="fc-cr-year">$1.30</strong></p>
+            </div>
+          </div>
+          <p class="calc-save" id="fc-save" aria-live="polite"></p>
+          <p class="fineprint">Illustrative. Vendor fees vary by state and facility. The vendor figure is whatever you set above, not a quote from any company. Commissary Rail fee is 0.10% of the deposit, and each Stellar transaction costs about 0.00001 XLM (under $0.01). <span id="fee-source"></span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Live demo -->
+    <section id="demo" class="section section-alt" aria-labelledby="demo-title">
+      <div class="wrap">
+        <h2 id="demo-title">Run the live demo</h2>
+        <p class="section-intro">This runs on Stellar testnet from your browser. It makes four throwaway accounts (admin, facility, settlement, family), funds them with free test XLM, and deploys your own copy of the contract from the uploaded code. Keys stay in this browser only. Setup takes about a minute.</p>
+
+        <div class="notice notice-warn" id="demo-unconfigured" hidden>
+          The reference deployment isn't configured yet, so the demo can't start. Check back soon.
+        </div>
+        <div class="notice notice-error" id="demo-loaderror" hidden></div>
+
+        <div class="card demo-panel">
+          <div class="demo-controls">
+            <button type="button" class="btn btn-primary" id="btn-start">Start demo</button>
+            <button type="button" class="btn btn-ghost" id="btn-refresh" hidden>Refresh</button>
+            <button type="button" class="btn btn-ghost btn-danger" id="btn-reset">Reset demo</button>
+          </div>
+
+          <div class="progress" id="progress" hidden>
+            <div class="progress-track" role="progressbar" aria-labelledby="progress-text" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <p class="progress-text" id="progress-text" aria-live="polite"></p>
+          </div>
+
+          <div class="accounts" id="accounts" hidden>
+            <h3 class="mini-title">Your demo accounts</h3>
+            <ul class="account-list" id="account-list"></ul>
+            <p class="contract-line" id="contract-line" hidden></p>
+          </div>
+
+          <div class="log-wrap">
+            <h3 class="mini-title">Activity log</h3>
+            <ol class="log" id="log" aria-live="polite" aria-relevant="additions"></ol>
+            <p class="log-empty" id="log-empty">Nothing yet. Press Start demo.</p>
+          </div>
+        </div>
+
+        <!-- 4. Role cards -->
+        <div id="roles" hidden>
+          <div class="roles-grid">
+            <article class="card role" id="family-card" aria-labelledby="family-title">
+              <header class="role-head">
+                <div>
+                  <p class="role-kicker">Sender</p>
+                  <h3 id="family-title">Family</h3>
+                </div>
+                <span class="tag tag-ok" id="family-approved">Approved sender</span>
+              </header>
+              <dl class="kv">
+                <div><dt>Wallet</dt><dd id="family-addr">...</dd></div>
+                <div><dt>Balance</dt><dd><span id="family-bal">...</span> XLM</dd></div>
+                <div><dt>Sending to</dt><dd>Resident R. (RES-1042), Demo County Facility</dd></div>
+              </dl>
+
+              <form id="deposit-form" class="deposit-form" novalidate>
+                <div class="field">
+                  <label for="dep-amount">Amount (XLM)</label>
+                  <input id="dep-amount" type="text" inputmode="decimal" autocomplete="off" value="25" aria-describedby="dep-rules">
+                  <p class="hint" id="dep-rules">Facility rules load here.</p>
+                </div>
+                <div class="field">
+                  <label for="dep-memo">Memo</label>
+                  <input id="dep-memo" type="text" maxlength="64" autocomplete="off" value="For the week. Love, Mom">
+                </div>
+                <div class="quote" id="quote" aria-live="polite">
+                  <span>Fee <strong id="q-fee">...</strong></span>
+                  <span>Reaches commissary <strong id="q-net">...</strong></span>
+                </div>
+                <p class="form-msg" id="dep-msg" role="status"></p>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-ghost" id="btn-quote">Quote</button>
+                  <button type="submit" class="btn btn-primary" id="btn-send">Send</button>
+                </div>
+              </form>
+
+              <h4 class="list-title">Your deposits</h4>
+              <ul class="dep-list" id="family-deposits"></ul>
+              <p class="empty" id="family-empty">No deposits yet.</p>
+            </article>
+
+            <article class="card role" id="facility-card" aria-labelledby="facility-title">
+              <header class="role-head">
+                <div>
+                  <p class="role-kicker">Operator</p>
+                  <h3 id="facility-title">Facility</h3>
+                </div>
+                <span class="tag">Demo County Facility (fictional)</span>
+              </header>
+              <dl class="kv">
+                <div><dt>Operator</dt><dd id="facility-addr">...</dd></div>
+                <div><dt>Settlement balance</dt><dd><span id="settle-bal">...</span> XLM</dd></div>
+                <div><dt>Resident</dt><dd id="res-name">Resident R. (RES-1042)</dd></div>
+                <div><dt>Total credited</dt><dd><span id="res-total">...</span> XLM</dd></div>
+              </dl>
+              <div class="cap">
+                <div class="cap-head">
+                  <span>This week</span>
+                  <span><strong id="res-week">...</strong> of <span id="res-cap">...</span> XLM cap</span>
+                </div>
+                <div class="cap-track" role="progressbar" aria-label="Weekly cap used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cap-track"><div class="cap-fill" id="cap-fill"></div></div>
+                <p class="hint">Pending and credited deposits count. Refunds give the allowance back.</p>
+              </div>
+
+              <h4 class="list-title">Pending queue</h4>
+              <ul class="dep-list" id="pending-queue"></ul>
+              <p class="empty" id="pending-empty">Nothing waiting. Send a deposit from the family card.</p>
+            </article>
+          </div>
+
+          <div class="card receipts">
+            <div class="receipts-head">
+              <h3>Receipts for RES-1042</h3>
+              <p class="hint">Each action is a transaction with an on-chain event. Links open the public explorer.</p>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Receipts table">
+              <table>
+                <thead>
+                  <tr><th scope="col">ID</th><th scope="col">Amount</th><th scope="col">Fee</th><th scope="col">Net</th><th scope="col">Status</th><th scope="col">Memo</th><th scope="col">Created</th><th scope="col">Transactions</th></tr>
+                </thead>
+                <tbody id="receipts-body"></tbody>
+              </table>
+            </div>
+            <p class="empty" id="receipts-empty">No receipts yet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Reference deployment -->
+    <section id="reference" class="section" aria-labelledby="ref-title" hidden>
+      <div class="wrap">
+        <h2 id="ref-title">Reference deployment</h2>
+        <p class="section-intro">The contract code the demo deploys from, and the reference instance we set up on testnet. Read only.</p>
+        <div class="card">
+          <dl class="kv kv-wide" id="ref-list"></dl>
+          <h3 class="mini-title">Transactions</h3>
+          <ul class="tx-list" id="ref-txs"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. How it works -->
+    <section id="how" class="section section-alt" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">How it works</h2>
+        <ol class="steps">
+          <li>
+            <h3>The family deposits</h3>
+            <p>Only senders on the resident's approved list can deposit, within a per-deposit max and a 7-day cap, like real facility rules. The money waits in the contract.</p>
+          </li>
+          <li>
+            <h3>The facility credits it</h3>
+            <p>The operator credits the resident's commissary. The net goes to the facility's settlement account. The protocol keeps 0.10%.</p>
+          </li>
+          <li>
+            <h3>Or sends it back</h3>
+            <p>If the facility rejects it, the full amount goes back to the sender, with the reason on record.</p>
+          </li>
+          <li>
+            <h3>Nobody can sit on it</h3>
+            <p>If the facility does nothing before the timeout, the family reclaims the full amount themselves.</p>
+          </li>
+        </ol>
+        <p class="receipt-line">Every step emits an on-chain event. That is a permanent receipt anyone can check.</p>
+        <p class="tech"><strong>Built on Stellar.</strong> Soroban smart contract, Stellar Asset Contract for XLM, soroban-sdk 23, Stellar RPC, @stellar/stellar-sdk 17.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p>Testnet demo. Not affiliated with any correctional facility or payment vendor.</p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script>
+    // Load the Stellar SDK from CR_CONFIG.sdkUrl, then lib.js, then app.js.
+    // app.js always loads so the fee calculator works even if the SDK does not.
+    (function () {
+      function load(src, onload, onerror) {
+        var s = document.createElement("script");
+        s.src = src;
+        s.onload = onload;
+        s.onerror = onerror;
+        document.body.appendChild(s);
+      }
+      function loadApp() { load("app.js", null, null); }
+      function fail(msg) { window.CR_LOAD_ERROR = msg; loadApp(); }
+      var cfg = window.CR_CONFIG;
+      if (!cfg || !cfg.sdkUrl) { fail("Network config did not load."); return; }
+      load(cfg.sdkUrl, function () {
+        if (!window.StellarSdk) { fail("The Stellar SDK loaded but did not start."); return; }
+        load("lib.js", loadApp, function () { fail("Could not load lib.js."); });
+      }, function () { fail("Could not load the Stellar SDK. Check your connection and reload."); });
+    })();
+  </script>
+</body>
+</html>
