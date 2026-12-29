@@ -259,6 +259,7 @@
       });
       showRoles();
       await refresh();
+      setTimeout(() => refresh(), 5000);
       doQuote(null);
       $("#roles").scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (e) {
@@ -568,6 +569,7 @@
         setMsg("Sent. Deposit #" + id + " is waiting for the facility.", "ok");
       });
       await refresh();
+      setTimeout(() => refresh(), 5000);
     } catch (e) {
       const t = errText(e);
       setMsg("Not sent: " + t, "err");
@@ -585,6 +587,7 @@
       });
       delete depCache[String(id)];
       await refresh();
+      setTimeout(() => refresh(), 5000);
     } catch (e) {
       const t = errText(e);
       errEl.textContent = t;
@@ -602,6 +605,7 @@
         log("Facility credited deposit #" + id + " to the commissary. Net paid to settlement.", { tx: r.hash, kind: "ok" });
       });
       await refresh();
+      setTimeout(() => refresh(), 5000);
     } catch (e) {
       const t = errText(e);
       errEl.textContent = t;
@@ -620,6 +624,7 @@
         log("Facility rejected deposit #" + id + " (" + why + "). Full refund to the family.", { tx: r.hash, kind: "ok" });
       });
       await refresh();
+      setTimeout(() => refresh(), 5000);
     } catch (e) {
       const t = errText(e);
       errEl.textContent = t;
