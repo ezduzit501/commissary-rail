@@ -120,3 +120,30 @@ Limits enforced on chain: approved sender only, per-deposit max, rolling 7-day c
 ## Honest scope
 
 Testnet proof of concept built during Stellar Hacks: Full Orbit by James Hensley, Reclaimed Ventures. No real money, no facility, court, agency or mainnet integration is claimed. Fee figures for current vendors come from the Prison Policy Initiative study linked above.
+
+## Organizer checklist
+
+- Public repo with full source: this repo. Contract source is in `escrow/commissary_rail/src/`, front end source is in `web/`, and the first prototype is kept in `contracts/commissary-rail/` and `public/` for history.
+- Who it is for: families sending money to someone in a correctional facility, and the facility operator who credits or rejects each deposit.
+- How it works: see "What Commissary Rail does" and "Contract API" above.
+- Stellar proof: reference contract `CCASU6RTQUVJWFWGUZ5RUMPWSWZ75PZXD2VOQFH3MERENY447ZQPNGQK` on Stellar testnet, with upload, deploy, init, deposit, credit, reject, and reclaim transaction hashes in the table above and in `deployments/testnet.json`.
+- Live link: https://commissary-rail.vercel.app
+- Video: `demo-60s.mp4` is in this repo and `VIDEO.md` is the script. No YouTube or Vimeo link is claimed in this README. Video is optional for this hackathon.
+- Unfinished or mocked: testnet only, fictional facility and resident, no real money, no facility, vendor, agency, or mainnet integration. The live demo deploys a fresh visitor instance from the uploaded wasm hash with throwaway browser keys.
+
+## How to run
+
+Environment variables: none required. No secrets are needed to read the code, run the tests, or use the live demo.
+
+```bash
+# Contract tests and build
+rustup target add wasm32v1-none
+cd escrow/commissary_rail
+cargo test
+cargo build --target wasm32v1-none --release
+
+# Front end locally, from the repo root
+npx serve web
+```
+
+Then open the local URL the static server prints. Or skip local setup and use the live demo: https://commissary-rail.vercel.app
