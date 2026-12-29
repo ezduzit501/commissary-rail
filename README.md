@@ -51,6 +51,8 @@ Reference deployment run from `web/deploy.html` on 2026-12-29. Full record in [`
 
 Result: the resident's commissary shows 49.95 XLM credited (50 minus the 0.10% fee), deposit #2 was refunded in full, and deposit #3 is reclaimable by the family after 60 ledgers.
 
+The reclaim path was also run from the live site on a visitor instance (`CC2VUDRSQJTSZZE6CNSDQGXAQLZO4EZBHFT6ZRLTPUMN6ZIE24GIJMWQ`): an early reclaim was refused with `Too early to reclaim (#14)`, and after the timeout the family took back the full 25 XLM in [afaa8259…7ecc](https://stellar.expert/explorer/testnet/tx/afaa8259ed7928a86bf5ca5fabdbb2a4c00399421518e914e072796208777ecc).
+
 ## Try it yourself
 
 Open https://commissary-rail.vercel.app and press **Start demo**. Your browser makes four throwaway testnet keys (admin, facility, settlement, family), funds them from friendbot, and deploys **your own instance** of the contract from the uploaded wasm hash. Then you can play both sides: send as the family, credit or reject as the facility, and reclaim a pending deposit after about 5 minutes. No wallet extension needed. Keys stay in your browser's local storage.
