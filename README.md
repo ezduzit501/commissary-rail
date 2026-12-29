@@ -25,7 +25,7 @@ Most state prisons contract one or two private vendors to move money from famili
 | `reject` | Facility operator | Full refund to the family, with a reason in the event |
 | `reclaim` | Family | If still pending after the timeout, the family takes it back. Money is never stuck |
 
-Total cost to the family on the reference run: 0.10% plus a fraction of a cent in Stellar network fees.
+Total cost to the family: the 0.10% protocol fee plus Stellar network and storage fees, about 0.08 test XLM or less per deposit on testnet today.
 
 ## Verified on Stellar testnet
 
