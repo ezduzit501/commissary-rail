@@ -11,8 +11,9 @@ jobs:
         working-directory: escrow/commissary_rail
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: 1.100.1
           targets: wasm32v1-none
       - name: Unit tests
         run: cargo test

@@ -62,7 +62,7 @@ The reclaim path was also run from the live site on a visitor instance (`CC2VUDR
 
 ### Reproducible build
 
-The wasm the reference contract runs is the wasm this repo builds. A clean `cargo build --target wasm32v1-none --release` in `escrow/commissary_rail/` (Rust stable, soroban-sdk 23.5.3 from the committed `Cargo.lock`) gives SHA-256 `2e8f3213b4c0342db7e0e0003479baef85f93672f3636362dd2b00dcef70316e`. That matches the `wasmHash` in `deployments/testnet.json` and the committed `artifacts/commissary_rail.wasm`. Checked from two different folders on 2026-12-30.
+The wasm the reference contract runs is the wasm this repo builds. A clean `cargo build --target wasm32v1-none --release` in `escrow/commissary_rail/` (Rust 1.100.1, pinned in `rust-toolchain.toml`, and soroban-sdk 23.5.3 from the committed `Cargo.lock`) gives SHA-256 `2e8f3213b4c0342db7e0e0003479baef85f93672f3636362dd2b00dcef70316e`. That matches the `wasmHash` in `deployments/testnet.json` and the committed `artifacts/commissary_rail.wasm`. Checked from two different folders on 2026-12-30. Another Rust version can produce different bytes, which is why the version is pinned.
 
 ## Try it yourself
 
