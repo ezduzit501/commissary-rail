@@ -14,7 +14,7 @@ Families send money to someone in a correctional facility through a Soroban escr
 
 1. **Live:** open https://commissary-rail.vercel.app and press **Start demo**. Your browser deploys your own copy of the contract on testnet, then you play the family and the facility.
 2. **Tests:** `cd escrow/commissary_rail && cargo test` runs 38 contract tests. No keys or env vars.
-3. **Same code as on chain:** `cargo build --target wasm32v1-none --release` in that folder produces wasm SHA-256 `2e8f3213…316e`, the exact wasm hash of the reference contract below. `sha256sum -c artifacts/SHA256SUMS` checks the committed copy.
+3. **Same code as on chain:** the release build in that folder (command in Reproducible build below) produces wasm SHA-256 `2e8f3213…316e`, the exact wasm hash of the reference contract below. `sha256sum -c artifacts/SHA256SUMS` checks the committed copy.
 4. **Proof:** open the reference contract on stellar.expert and match the transactions in the table below.
 
 ## The problem
@@ -62,7 +62,13 @@ The reclaim path was also run from the live site on a visitor instance (`CC2VUDR
 
 ### Reproducible build
 
-The wasm the reference contract runs is the wasm this repo builds. A clean `cargo build --target wasm32v1-none --release` in `escrow/commissary_rail/` (Rust 1.100.1, pinned in `rust-toolchain.toml`, and soroban-sdk 23.5.3 from the committed `Cargo.lock`) gives SHA-256 `2e8f3213b4c0342db7e0e0003479baef85f93672f3636362dd2b00dcef70316e`. That matches the `wasmHash` in `deployments/testnet.json` and the committed `artifacts/commissary_rail.wasm`. Checked from two different folders on 2026-12-30. Another Rust version can produce different bytes, which is why the version is pinned.
+The wasm the reference contract runs is the wasm this repo builds. A clean `cargo build --target wasm32v1-none --release` in `escrow/commissary_rail/` (Rust 1.100.1, pinned in `rust-toolchain.toml`, and soroban-sdk 23.5.3 from the committed `Cargo.lock`) gives SHA-256 `2e8f3213b4c0342db7e0e0003479baef85f93672f3636362dd2b00dcef70316e`. That matches the `wasmHash` in `deployments/testnet.json` and the committed `artifacts/commissary_rail.wasm`. Checked from two different folders on 2026-12-30. Two things change the bytes, so both are fixed: the Rust version (pinned) and the path of cargo's registry, which is embedded in the wasm. The reference build used `/root/.cargo`. From any other cargo home, build with:
+
+```bash
+RUSTFLAGS="--remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/root/.cargo" cargo build --target wasm32v1-none --release
+```
+
+CI runs exactly this on every push and checks the hash.
 
 ## Try it yourself
 

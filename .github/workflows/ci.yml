@@ -18,7 +18,9 @@ jobs:
       - name: Unit tests
         run: cargo test
       - name: Release build
-        run: cargo build --target wasm32v1-none --release
+        # The deployed wasm was built with cargo's registry at /root/.cargo, and that path is
+        # embedded in the wasm. Remap this runner's cargo home to it so the bytes match.
+        run: RUSTFLAGS="--remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/root/.cargo" cargo build --target wasm32v1-none --release
       - name: Built wasm matches the deployed wasm hash
         run: |
           echo "2e8f3213b4c0342db7e0e0003479baef85f93672f3636362dd2b00dcef70316e  target/wasm32v1-none/release/commissary_rail.wasm" | sha256sum -c
