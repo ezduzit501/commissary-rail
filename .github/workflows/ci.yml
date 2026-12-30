@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: escrow/commissary_rail
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - name: Unit tests
+        run: cargo test
+      - name: Release build
+        run: cargo build --target wasm32v1-none --release
+      - name: Built wasm matches the deployed wasm hash
+        run: |
+          echo "2e8f3213b4c0342db7e0e0003479baef85f93672f3636362dd2b00dcef70316e  target/wasm32v1-none/release/commissary_rail.wasm" | sha256sum -c
+  artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sha256sum -c SHA256SUMS
+        working-directory: artifacts
+      - run: cmp artifacts/commissary_rail.wasm web/commissary_rail.wasm

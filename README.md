@@ -10,6 +10,13 @@ Families send money to someone in a correctional facility through a Soroban escr
 
 > Testnet demo. No real money moves. The facility ("Demo County Facility") and resident ("RES-1042") are fictional. Not affiliated with any correctional facility or payment vendor.
 
+## Judge quickstart (3 minutes)
+
+1. **Live:** open https://commissary-rail.vercel.app and press **Start demo**. Your browser deploys your own copy of the contract on testnet, then you play the family and the facility.
+2. **Tests:** `cd escrow/commissary_rail && cargo test` runs 38 contract tests. No keys or env vars.
+3. **Same code as on chain:** `cargo build --target wasm32v1-none --release` in that folder produces wasm SHA-256 `2e8f3213…316e`, the exact wasm hash of the reference contract below. `sha256sum -c artifacts/SHA256SUMS` checks the committed copy.
+4. **Proof:** open the reference contract on stellar.expert and match the transactions in the table below.
+
 ## The problem
 
 Most state prisons contract one or two private vendors to move money from families to people inside. The Prison Policy Initiative found the average fee is about **19% on a $20 online transfer** and 12% on $50 ([PPI, Nov 2021](https://www.prisonpolicy.org/blog/2021/11/09/moneytransfers/)). The people paying are usually the families with the least to spare.
@@ -53,6 +60,10 @@ Result: the resident's commissary shows 49.95 XLM credited (50 minus the 0.10% f
 
 The reclaim path was also run from the live site on a visitor instance (`CC2VUDRSQJTSZZE6CNSDQGXAQLZO4EZBHFT6ZRLTPUMN6ZIE24GIJMWQ`): an early reclaim was refused with `Too early to reclaim (#14)`, and after the timeout the family took back the full 25 XLM in [afaa8259…7ecc](https://stellar.expert/explorer/testnet/tx/afaa8259ed7928a86bf5ca5fabdbb2a4c00399421518e914e072796208777ecc).
 
+### Reproducible build
+
+The wasm the reference contract runs is the wasm this repo builds. A clean `cargo build --target wasm32v1-none --release` in `escrow/commissary_rail/` (Rust stable, soroban-sdk 23.5.3 from the committed `Cargo.lock`) gives SHA-256 `2e8f3213b4c0342db7e0e0003479baef85f93672f3636362dd2b00dcef70316e`. That matches the `wasmHash` in `deployments/testnet.json` and the committed `artifacts/commissary_rail.wasm`. Checked from two different folders on 2026-12-30.
+
 ## Try it yourself
 
 Open https://commissary-rail.vercel.app and press **Start demo**. Your browser makes four throwaway testnet keys (admin, facility, settlement, family), funds them from friendbot, and deploys **your own instance** of the contract from the uploaded wasm hash. Then you can play both sides: send as the family, credit or reject as the facility, and reclaim a pending deposit after about 5 minutes. No wallet extension needed. Keys stay in your browser's local storage.
@@ -69,9 +80,12 @@ escrow/commissary_rail/   Soroban contract (Rust, soroban-sdk 23.5.3) + 38 unit 
   src/test.rs             tests
 escrow/CONTRACT_NOTES.md  every function, in plain words
 web/                      static front end (no build step) + deploy.html
+artifacts/                committed release wasm + SHA256SUMS
 deployments/testnet.json  reference deployment record
-contracts/commissary-rail/, public/   first prototype (deposit/release/refund), kept for history
+proofs/                   record of the first 48-line prototype deployment (code removed, see below)
 ```
+
+The first prototype (a 48-line deposit/release/refund escrow, contract `CAWJ3PVX…NQZF`) was replaced by the contract in `escrow/` on Dec 29. Its code is in git history. Its deployment record is kept in `proofs/v0-prototype-2026-12-29.json` for transparency. It is not the contract this submission is judged on.
 
 ## Build and test
 
@@ -123,12 +137,12 @@ Testnet proof of concept built during Stellar Hacks: Full Orbit by James Hensley
 
 ## Organizer checklist
 
-- Public repo with full source: this repo. Contract source is in `escrow/commissary_rail/src/`, front end source is in `web/`, and the first prototype is kept in `contracts/commissary-rail/` and `public/` for history.
+- Public repo with full source: this repo. Contract source is in `escrow/commissary_rail/src/`, front end source is in `web/`.
 - Who it is for: families sending money to someone in a correctional facility, and the facility operator who credits or rejects each deposit.
 - How it works: see "What Commissary Rail does" and "Contract API" above.
 - Stellar proof: reference contract `CCASU6RTQUVJWFWGUZ5RUMPWSWZ75PZXD2VOQFH3MERENY447ZQPNGQK` on Stellar testnet, with upload, deploy, init, deposit, credit, reject, and reclaim transaction hashes in the table above and in `deployments/testnet.json`.
 - Live link: https://commissary-rail.vercel.app
-- Video: `demo-60s.mp4` is in this repo and `VIDEO.md` is the script. No YouTube or Vimeo link is claimed in this README. Video is optional for this hackathon.
+- Video: `demo-60s.mp4` in this repo is a walkthrough built from screenshots of the live demo and the testnet explorer. `VIDEO.md` has the shot list. No YouTube or Vimeo link is claimed in this README.
 - Unfinished or mocked: testnet only, fictional facility and resident, no real money, no facility, vendor, agency, or mainnet integration. The live demo deploys a fresh visitor instance from the uploaded wasm hash with throwaway browser keys.
 
 ## How to run
@@ -147,3 +161,8 @@ npx serve web
 ```
 
 Then open the local URL the static server prints. Or skip local setup and use the live demo: https://commissary-rail.vercel.app
+
+```bash
+# Check the committed wasm is the deployed wasm
+sha256sum -c artifacts/SHA256SUMS
+```

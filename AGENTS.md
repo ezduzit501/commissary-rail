@@ -6,11 +6,14 @@ For judges and coding agents verifying this Stellar Hacks: Full Orbit submission
 
 Live demo: https://commissary-rail.vercel.app
 
-Local contract check:
+Local contract check (no env vars, no keys):
 
 ```bash
 cd escrow/commissary_rail
-cargo test
+cargo test                                      # 38 tests
+cargo build --target wasm32v1-none --release
+sha256sum target/wasm32v1-none/release/commissary_rail.wasm
+# expect 2e8f3213b4c0342db7e0e0003479baef85f93672f3636362dd2b00dcef70316e, the on-chain wasm hash
 ```
 
 Local front end, from the repo root:
@@ -31,4 +34,4 @@ Testnet proof of concept. Fictional facility and resident. No real money and no 
 
 ## Video
 
-Demo videos are optional for this hackathon. No YouTube or Vimeo link is claimed in this repo unless the README lists one. Any `demo-60s.mp4` file in the repo root is a local demo file, not a hosted video link.
+Demo videos are optional for this hackathon. No YouTube or Vimeo link is claimed in this repo unless the README lists one. `demo-60s.mp4` is a captioned walkthrough built from screenshots of the live demo. See VIDEO.md.
