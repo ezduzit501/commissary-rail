@@ -1,5 +1,7 @@
 # Commissary Rail
 
+<img src="media-generation-logo-pro-0-ab69fe50-5149-4a3f-859f-c14bbc081671.webp" alt="Commissary Rail logo" width="140">
+
 **Send money inside without losing a fifth of it to fees.**
 
 Families send money to someone in a correctional facility through a Soroban escrow on Stellar. The money waits in the contract until the facility credits it to the person's commissary. If the facility rejects it, the family gets every stroop back. If the facility does nothing, the family can reclaim it after a timeout. Every step is an on-chain event, so every deposit has a permanent receipt.
@@ -16,6 +18,8 @@ Families send money to someone in a correctional facility through a Soroban escr
 2. **Tests:** `cd escrow/commissary_rail && cargo test` runs 38 contract tests. No keys or env vars.
 3. **Same code as on chain:** the release build in that folder (command in Reproducible build below) produces wasm SHA-256 `2e8f3213…316e`, the exact wasm hash of the reference contract below. `sha256sum -c artifacts/SHA256SUMS` checks the committed copy.
 4. **Proof:** open the reference contract on stellar.expert and match the transactions in the table below.
+
+5. **Video:** `demo-60s.mp4` in this repo is a captioned walkthrough of the live demo and the testnet explorer. No YouTube or Vimeo link is claimed.
 
 ## The problem
 
