@@ -19,7 +19,7 @@ Families send money to someone in a correctional facility through a Soroban escr
 3. **Same code as on chain:** the release build in that folder (command in Reproducible build below) produces wasm SHA-256 `2e8f3213…316e`, the exact wasm hash of the reference contract below. `sha256sum -c artifacts/SHA256SUMS` checks the committed copy.
 4. **Proof:** open the reference contract on stellar.expert and match the transactions in the table below.
 
-5. **Video:** `demo-60s.mp4` in this repo is a captioned walkthrough of the live demo and the testnet explorer. No YouTube or Vimeo link is claimed.
+5. **Video:** https://youtu.be/r0ECjy-i76E Secondary MP4: `demo-60s.mp4` in this repo is a captioned walkthrough of the live demo and the testnet explorer.
 
 ## The problem
 
@@ -152,7 +152,7 @@ Testnet proof of concept built during Stellar Hacks: Full Orbit by James Hensley
 - How it works: see "What Commissary Rail does" and "Contract API" above.
 - Stellar proof: reference contract `CCASU6RTQUVJWFWGUZ5RUMPWSWZ75PZXD2VOQFH3MERENY447ZQPNGQK` on Stellar testnet, with upload, deploy, init, deposit, credit, reject, and reclaim transaction hashes in the table above and in `deployments/testnet.json`.
 - Live link: https://commissary-rail.vercel.app
-- Video: `demo-60s.mp4` in this repo is a walkthrough built from screenshots of the live demo and the testnet explorer. `VIDEO.md` has the shot list. No YouTube or Vimeo link is claimed in this README.
+- Video: `demo-60s.mp4` in this repo is a walkthrough built from screenshots of the live demo and the testnet explorer. `VIDEO.md` has the shot list. YouTube: https://youtu.be/r0ECjy-i76E (MP4 secondary).
 - Unfinished or mocked: testnet only, fictional facility and resident, no real money, no facility, vendor, agency, or mainnet integration. The live demo deploys a fresh visitor instance from the uploaded wasm hash with throwaway browser keys.
 
 ## How to run
